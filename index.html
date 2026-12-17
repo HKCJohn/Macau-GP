@@ -664,7 +664,7 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
    <h3>天氣</h3><p>在車庫按天氣圖示選擇天色。比賽中點按上方的天氣按鈕或按 B 切換，Shift + B 返回上一種。駕駛席的雨刷會按雨量自動調速，按 J 可掃一次。</p>
    <h3>觸控駕駛</h3><p>左邊轉向，右邊踩油門或煞車。停定後按住煞車倒車，按油門轉回前進。按暫停可以返回車庫。</p>
    <h3>鍵盤操作</h3>
-   <dl><dt>W A S D</dt><dd>油門、轉向、煞車（地平線配置）</dd><dt>方向鍵</dt><dd>圍繞車身平緩環視鏡頭，放開自動回正</dd><dt>停低後按住 S</dt><dd>倒車</dd><dt>Space</dt><dd>手剎漂移</dd><dt>E ／ Q</dt><dd>升檔／降檔（手動變速箱）</dd><dt>N</dt><dd>推進 ERS</dd><dt>C ／ Tab ／ F ／ V</dt><dd>切換視角／駕駛席／追拍</dd><dt>B ／ M</dt><dd>天氣／背景音樂</dd><dt>P ／ H</dt><dd>暫停／隱藏介面</dd><dt>R</dt><dd>重置車輛，加罰 3 秒</dd></dl>
+   <dl><dt>W A S D</dt><dd>油門、轉向、煞車（地平線配置）</dd><dt>方向鍵</dt><dd>環視鏡頭：左右看車身兩側，上下看車頭與車尾，放開自動回正</dd><dt>停低後按住 S</dt><dd>倒車</dd><dt>Space</dt><dd>手剎漂移</dd><dt>E ／ Q</dt><dd>升檔／降檔（手動變速箱）</dd><dt>N</dt><dd>推進 ERS</dd><dt>C ／ Tab ／ F ／ V</dt><dd>切換視角／駕駛席／追拍</dd><dt>B ／ M</dt><dd>天氣／背景音樂</dd><dt>P ／ H</dt><dd>暫停／隱藏介面</dd><dt>R</dt><dd>重置車輛，加罰 3 秒</dd></dl>
   </div>
   <div id="pitAbout" hidden>
    <h3>澳門 GT 盃 2026</h3>
@@ -680,7 +680,7 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
  <button data-k="DriveDown" aria-label="煞車，停車後按住倒車" id="brakePedal"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="4" y="6" width="28" height="20" rx="4"/><path d="M11 12h14m-14 4h14m-14 4h14"/></svg><span>煞車／倒車</span></button>
  <button data-k="DriveUp" aria-label="油門" id="drivePedal"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="10" y="2" width="16" height="28" rx="3"/><path d="M15 8v16m6-16v16"/></svg><span>油門</span></button>
 </footer>
-<center style="color:#a9b4d0;font-size:12px"><span class="keyGuide">WASD 駕駛　S 煞車，停低後按住倒車　方向鍵 環視鏡頭　Space 手剎　E 升檔　Q 降檔　N 推進　C／Tab 鏡頭　F 駕駛席　V 追拍　B 天氣　H 隱藏　P 暫停　R 重置 +3 秒　</span><span class="touchGuide">左邊轉向，右邊油門同煞車。停低後按住煞車就倒車。</span><br>地圖 © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a style="color:inherit" href="https://github.com/asdfghj1237890/mini-macau" target="_blank">Mini Macau</a> · 自製非官方遊戲 · 高度、車身及場景為模擬 · <a style="color:inherit" href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven CC0</a></center></main>
+<center style="color:#a9b4d0;font-size:12px"><span class="keyGuide">WASD 駕駛　S 煞車，停低後按住倒車　方向鍵 環視（左右看兩側，上下看前後）　Space 手剎　E 升檔　Q 降檔　N 推進　C／Tab 鏡頭　F 駕駛席　V 追拍　B 天氣　H 隱藏　P 暫停　R 重置 +3 秒　</span><span class="touchGuide">左邊轉向，右邊油門同煞車。停低後按住煞車就倒車。</span><br>地圖 © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a style="color:inherit" href="https://github.com/asdfghj1237890/mini-macau" target="_blank">Mini Macau</a> · 自製非官方遊戲 · 高度、車身及場景為模擬 · <a style="color:inherit" href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven CC0</a></center></main>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -795,8 +795,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }))
   await new Promise((ok,fail)=>{
     const game=document.createElement('script')
-    game.onload=ok;game.onerror=fail;game.src='assets/guia-1c7d238f48be.js'
-    game.integrity='sha256-HH0jj0i+bLPrBdQoKv5ZlTNVipip5WIBsV4DCsNB04Y='
+    game.onload=ok;game.onerror=fail;game.src='assets/guia-edc440a126be.js'
+    game.integrity='sha256-7cRAoSa+dNRRxXyjok0rlUBQRxPItXb+i8M0FQv4q/E='
     document.body.append(game)
   })
   delete window.guiaData73
