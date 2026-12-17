@@ -669,7 +669,7 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
    <p>在車卡上用方向鍵選車，Page Up 和 Page Down 翻頁。按 X 放大或收起，Q 和 E 旋轉，Y 收藏。收藏只保存在此裝置。</p>
    <p>ABS 與 TC 現在在「駕駛設定」裡調整。計時模式只會有你一架車。</p>
    <h3>天氣</h3><p>在車庫按天氣圖示選擇天色。比賽中點按上方的天氣按鈕或按 B 切換，Shift + B 返回上一種。駕駛席的雨刷會按雨量自動調速，按 J 可掃一次。</p>
-   <h3>漂移</h3><p>高速中輕按 <b>Space</b> 手剎甩出車尾，立刻<b>給油</b>並<b>反打方向</b>；鬆開 Space 後保持油門與反打即可維持角度。反打會立即生效，不必等方向鍵回中。<b>車身穩定控制</b>會壓制甩尾，漂移時請在駕駛設定裡調到 20% 以下或關閉。</p>
+   <h3>漂移</h3><p>高速中輕按 <b>Space</b> 手剎甩出車尾，立刻<b>給油</b>並<b>反打方向</b>；鬆開 Space 後保持油門與反打即可維持角度。反打會立即生效，不必等方向鍵回中；給油時車尾側滑更容易維持。<b>車身穩定控制</b>會壓制甩尾，漂移時請在駕駛設定裡調到 20% 以下或關閉。</p>
    <h3>觸控駕駛</h3><p>左邊轉向，右邊踩油門或煞車。停定後按住煞車倒車，按油門轉回前進。按暫停可以返回車庫。</p>
    <h3>鍵盤操作</h3>
    <dl><dt>W A S D</dt><dd>油門、轉向、煞車（地平線配置）</dd><dt>方向鍵</dt><dd>單按直接切到該視角（左／右／車頭／車尾），同時按相鄰兩鍵則繞車環視</dd><dt>停低後按住 S</dt><dd>倒車</dd><dt>Space</dt><dd>手剎漂移</dd><dt>E ／ Q</dt><dd>升檔／降檔（手動變速箱）</dd><dt>N</dt><dd>推進 ERS</dd><dt>C ／ Tab ／ F ／ V</dt><dd>切換視角／駕駛席／追拍</dd><dt>B ／ M</dt><dd>天氣／背景音樂</dd><dt>P ／ H</dt><dd>暫停／隱藏介面</dd><dt>R</dt><dd>重置車輛，加罰 3 秒</dd></dl>
@@ -803,8 +803,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }))
   await new Promise((ok,fail)=>{
     const game=document.createElement('script')
-    game.onload=ok;game.onerror=fail;game.src='assets/guia-c86c77db17d8.js'
-    game.integrity='sha256-yGx32xfY4s5UDZgBqWQOna2mNR2SrhcXHZyGO/NVmDM='
+    game.onload=ok;game.onerror=fail;game.src='assets/guia-d5553fd19b52.js'
+    game.integrity='sha256-1VU/0ZtScGIwNIiqvzMqP8BtHlZFt5tHx9VicH0zBGk='
     document.body.append(game)
   })
   delete window.guiaData73
