@@ -1,6 +1,6 @@
 # Macau GP · 澳門東望洋 GT3
 
-**[進入遊戲](https://kasonkong.github.io/Macau-GP/)**　·　[試駕 911 號車的駕駛席](https://kasonkong.github.io/Macau-GP/?car=911&view=driver)
+**[進入遊戲](https://HKCJohn.github.io/Macau-GP/)**　·　[試駕 911 號車的駕駛席](https://HKCJohn.github.io/Macau-GP/?car=911&view=driver)
 
 在澳門東望洋街道賽道挑選 8 個品牌、18 輛 GT3 賽車。從起點直路出發，穿過東方彎，重煞入葡京彎，再挑戰山路。車庫可選晴天、黃昏、陰天、細雨、大雨或雨後放晴。
 
@@ -19,7 +19,7 @@
 
 手機建議橫向遊玩。左邊控制方向，右邊控制油門及煞車。首次載入會下載約 40 MB 遊戲資源。
 
-[<img src="./Macau-GP-QR.png" alt="掃描二維碼進入遊戲" width="164" height="164">](https://kasonkong.github.io/Macau-GP/)
+[<img src="./Macau-GP-QR.png" alt="掃描二維碼進入遊戲" width="164" height="164">](https://HKCJohn.github.io/Macau-GP/)
 
 ## 關於遊戲
 
