@@ -224,6 +224,18 @@ body.inpits section>canvas:first-of-type{position:absolute;left:var(--studio-lef
 #garage dialog{width:min(92vw,530px);max-height:86dvh;color:inherit;font:500 15px/1.6 Arial,"Microsoft JhengHei",sans-serif;overflow:auto;padding:0;background:#141c28;border:1px solid #465366;border-radius:10px;box-shadow:0 20px 80px #0008}
 #garage dialog,#garage dialog *{touch-action:pan-y}
 #garage dialog::backdrop{background:#01050bc4;backdrop-filter:blur(5px)}
+#garage #steerPanel h3.setSec{margin:1.15em 0 .35em;padding-top:.75em;border-top:1px solid #ffffff1c;color:var(--gold,#ffd244)}
+#garage #steerPanel h3.setSec:first-of-type{margin-top:.6em;border-top:0;padding-top:0}
+#garage .tools #steerOpen.primaryTool{color:var(--gold,#ffce35)}
+#garage .tools #steerOpen.primaryTool svg{color:var(--gold,#ffce35)}
+#garage #steerPanel .setBanner{padding:.5em .8em;background:#ffffff0d;border:1px solid #ffffff20;border-radius:8px;color:#9ba4b5;font-size:.9em;line-height:1.5;margin-bottom:.4em}
+#garage #steerPanel .steerRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.35em .8em;margin:.95em 0}
+#garage #steerPanel .steerRow>span{font-weight:500}
+#garage #steerPanel .steerRow output{color:var(--gold,#ffd244);font-variant-numeric:tabular-nums}
+#garage #steerPanel .steerRow input[type=range]{grid-column:1/-1;width:100%;accent-color:#ffd244;height:22px}
+#garage #steerPanel .steerRow small{grid-column:1/-1;color:#9ba4b5;font-size:.86em;line-height:1.4}
+#garage #steerPanel #steerReset{margin-top:.6em;padding:.5em 1em;border:1px solid #465366;border-radius:8px;background:#ffffff08;color:inherit;cursor:pointer}
+#garage #steerPanel #steerReset:hover{border-color:#fff}
 #garage .dialogHead{position:sticky;top:0;z-index:2;padding:10px 14px 10px 24px;display:flex;align-items:center;justify-content:space-between;background:#151e2b;border-bottom:1px solid var(--line)}
 #garage #pitTitle{font-size:1.3em}
 #pitGuide,#pitAbout,#chooseView{padding:6px 24px 24px}
@@ -550,6 +562,7 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
    <button id="pitSound" aria-label="引擎音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
    <button id="guideOpen" aria-label="操作指南" title="操作指南"><svg viewBox="0 0 24 24"><path d="M8 6h8q4 0 5 6l1 5q0 5-6-1H8q-6 6-6 1l1-5q1-6 5-6Z"/><path d="M6 11h4m-2-2v4m7-1h.1m2.9-2h.1"/></svg><span>操作指南</span></button>
    <button id="aboutOpen" aria-label="賽事資料及署名" title="賽事資料及署名"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg></button>
+   <button id="steerOpen" class="primaryTool" aria-label="駕駛設定" title="駕駛設定（操控、輔助、變速箱）"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 9.5v2.5l1.8 1.2"/></svg></button>
   </div>
  </div>
  <div class="lineup">
@@ -613,6 +626,37 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
   <div class="dialogHead"><h2 id="pitTitle"></h2><button id="dismissPit" aria-label="關閉" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
   <div id="chooseView" hidden></div>
   <div id="chooseSky" hidden></div>
+  <div id="steerPanel" hidden>
+   <div class="setBanner">所有駕駛與輔助設定集中在這裡，調整後自動儲存。</div>
+   <h3 class="setSec">駕駛輔助總開關</h3>
+   <label class="steerRow"><span>ABS · TC 總開關</span><output id="aidsMasterOut">開</output>
+    <input id="aidsMaster" type="range" min="0" max="1" step="1" value="1"><small>關閉即為全手動模擬，所有輔助失效（與車庫的 ABS·TC 快捷鈕同步）</small></label>
+   <h3 class="setSec">鍵盤操控設定</h3>
+   <p>模仿《極限競速 地平線》的漸進式轉向：按住方向鍵時舵角平滑加大，放開後自動回中。以下調整只影響鍵盤，不影響手把。</p><p>物理已升級：剎車時仍可轉向（trail braking），動態負荷轉移更明顯，入彎更有重量感。</p>
+   <label class="steerRow"><span>轉向靈敏度</span><output id="sensOut">1.00</output>
+    <input id="sensRange" type="range" min="0.4" max="2" step="0.05" value="1"><small>越大，打舵越快、更靈敏</small></label>
+   <label class="steerRow"><span>回正速度</span><output id="retOut">1.00</output>
+    <input id="retRange" type="range" min="0.4" max="2" step="0.05" value="1"><small>越大，放開方向鍵後回中越快</small></label>
+   <label class="steerRow"><span>最大舵角</span><output id="maxOut">100%</output>
+    <input id="maxRange" type="range" min="0.6" max="1" step="0.02" value="1"><small>降低可讓高速轉向更穩定</small></label>
+   <h3 class="setSec">變速箱與駕駛</h3>
+   <label class="steerRow"><span>變速箱模式</span><output id="gearOut">自動</output>
+    <input id="gearToggle" type="range" min="0" max="1" step="1" value="0"><small>自動／手動。手動時用 E 升檔、Q 降檔（地平線鍵位）</small></label>
+   <p>鍵位已按《極限競速 地平線》配置：<b>WASD</b> 駕駛、<b>Space</b> 手剎漂移、<b>E</b> 升檔、<b>Q</b> 降檔、<b>N</b> 推進、<b>C／Tab</b> 切換鏡頭。手剎鎖死後輪甩尾，鬆開恢復抓地；超轉會自動斷油保護。舊鍵 O／Z 仍可用。</p>
+   <h3 class="setSec">輔助駕駛設定</h3>
+   <p>輔助設定只在上方總開關開啟時生效。各項輔助可单独微调，關閉總開關即回到全手動模擬。</p>
+   <label class="steerRow"><span>ABS 防鎖死煞車</span><output id="absOut">開</output>
+    <input id="absToggle" type="range" min="0" max="1" step="1" value="1"><small>防止煞車鎖輪，保留煞車時的轉向能力</small></label>
+   <label class="steerRow"><span>TC 循跡控制</span><output id="tcOut">開</output>
+    <input id="tcToggle" type="range" min="0" max="1" step="1" value="1"><small>抑制加速打滑與空轉</small></label>
+   <label class="steerRow"><span>轉向輔助</span><output id="saOut">40%</output>
+    <input id="saRange" type="range" min="0" max="1" step="0.05" value="0.4"><small>高速時自動收窄舵角，減少過度轉向</small></label>
+   <label class="steerRow"><span>車身穩定控制</span><output id="stabOut">50%</output>
+    <input id="stabRange" type="range" min="0" max="1" step="0.05" value="0.5"><small>偵測甩尾時自動反打修正</small></label>
+   <label class="steerRow"><span>入彎煞車輔助</span><output id="abOut">關閉</output>
+    <input id="abRange" type="range" min="0" max="1" step="0.05" value="0"><small>接近彎道超速時自動輕煞，新手友善</small></label>
+   <button id="steerReset" type="button">還原預設</button>
+  </div>
   <div id="pitGuide" hidden>
    <h3>車庫</h3><p>左右拖動大圖可旋轉賽車，按旋轉圖示還原角度。點選車廠、車卡或車號切換塗裝。左右滑動車卡區或用滾輪翻頁。</p>
    <p>在車卡上用方向鍵選車，Page Up 和 Page Down 翻頁。按 X 放大或收起，Q 和 E 旋轉，Y 收藏。收藏只保存在此裝置。</p>
@@ -620,7 +664,7 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
    <h3>天氣</h3><p>在車庫按天氣圖示選擇天色。比賽中點按上方的天氣按鈕或按 B 切換，Shift + B 返回上一種。駕駛席的雨刷會按雨量自動調速，按 J 可掃一次。</p>
    <h3>觸控駕駛</h3><p>左邊轉向，右邊踩油門或煞車。停定後按住煞車倒車，按油門轉回前進。按暫停可以返回車庫。</p>
    <h3>鍵盤操作</h3>
-   <dl><dt>← → ／ ↑ ↓</dt><dd>車庫切換車廠／車號</dd><dt>W A S D ／ 方向鍵</dt><dd>油門、轉向、煞車及倒車</dd><dt>C ／ F ／ V</dt><dd>切換視角／駕駛席／追拍</dd><dt>B ／ M</dt><dd>天氣／背景音樂</dd><dt>P ／ H</dt><dd>暫停／隱藏介面</dd><dt>R</dt><dd>重置車輛，加罰 3 秒</dd></dl>
+   <dl><dt>W A S D ／ 方向鍵</dt><dd>油門、轉向、煞車（地平線配置）</dd><dt>停低後按住 S</dt><dd>倒車</dd><dt>Space</dt><dd>手剎漂移</dd><dt>E ／ Q</dt><dd>升檔／降檔（手動變速箱）</dd><dt>N</dt><dd>推進 ERS</dd><dt>C ／ Tab ／ F ／ V</dt><dd>切換視角／駕駛席／追拍</dd><dt>B ／ M</dt><dd>天氣／背景音樂</dd><dt>P ／ H</dt><dd>暫停／隱藏介面</dd><dt>R</dt><dd>重置車輛，加罰 3 秒</dd></dl>
   </div>
   <div id="pitAbout" hidden>
    <h3>澳門 GT 盃 2026</h3>
@@ -636,7 +680,7 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
  <button data-k="ArrowDown" aria-label="煞車，停車後按住倒車" id="brakePedal"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="4" y="6" width="28" height="20" rx="4"/><path d="M11 12h14m-14 4h14m-14 4h14"/></svg><span>煞車／倒車</span></button>
  <button data-k="ArrowUp" aria-label="油門" id="drivePedal"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="10" y="2" width="16" height="28" rx="3"/><path d="M15 8v16m6-16v16"/></svg><span>油門</span></button>
 </footer>
-<center style="color:#a9b4d0;font-size:12px"><span class="keyGuide">WASD 或方向鍵駕駛　S／↓ 煞車，停低後按住倒車　W／↑ 前進　F 駕駛席　C 鏡頭　V 追拍　B 天氣　H 隱藏　P 暫停　R 重置 +3 秒　</span><span class="touchGuide">左邊轉向，右邊油門同煞車。停低後按住煞車就倒車。</span><br>地圖 © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a style="color:inherit" href="https://github.com/asdfghj1237890/mini-macau" target="_blank">Mini Macau</a> · 自製非官方遊戲 · 高度、車身及場景為模擬 · <a style="color:inherit" href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven CC0</a></center></main>
+<center style="color:#a9b4d0;font-size:12px"><span class="keyGuide">WASD 或方向鍵駕駛　S／↓ 煞車，停低後按住倒車　Space 手剎　E 升檔　Q 降檔　N 推進　C／Tab 鏡頭　F 駕駛席　V 追拍　B 天氣　H 隱藏　P 暫停　R 重置 +3 秒　</span><span class="touchGuide">左邊轉向，右邊油門同煞車。停低後按住煞車就倒車。</span><br>地圖 © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a style="color:inherit" href="https://github.com/asdfghj1237890/mini-macau" target="_blank">Mini Macau</a> · 自製非官方遊戲 · 高度、車身及場景為模擬 · <a style="color:inherit" href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven CC0</a></center></main>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -752,7 +796,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   await new Promise((ok,fail)=>{
     const game=document.createElement('script')
     game.onload=ok;game.onerror=fail;game.src='assets/guia-9aa265adc620.js'
-    game.integrity='sha256-mqJlrcYgkE8akAd224IWU1+ZHyyOyn3bZZct+gy/h3I='
+    game.integrity='sha256-alVYYp3KrTcEiJzdFirHno0tCM8vBjA1m3udGsmIRSE='
     document.body.append(game)
   })
   delete window.guiaData73
