@@ -632,11 +632,11 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
    <label class="steerRow"><span>ABS · TC 總開關</span><output id="aidsMasterOut">開</output>
     <input id="aidsMaster" type="range" min="0" max="1" step="1" value="1"><small>關閉即為全手動模擬，所有輔助失效（與車庫的 ABS·TC 快捷鈕同步）</small></label>
    <h3 class="setSec">鍵盤操控設定</h3>
-   <p>模仿《極限競速 地平線》的漸進式轉向：按住方向鍵時舵角平滑加大，放開後自動回中。以下調整只影響鍵盤，不影響手把。</p><p>物理已升級：剎車時仍可轉向（trail braking），動態負荷轉移更明顯，入彎更有重量感。</p>
+   <p>模仿《極限競速 地平線》的漸進式轉向：按住 A／D 時舵角平滑加大，放開後自動回中。以下調整只影響鍵盤，不影響手把。</p><p>物理已升級：剎車時仍可轉向（trail braking），動態負荷轉移更明顯，入彎更有重量感。</p>
    <label class="steerRow"><span>轉向靈敏度</span><output id="sensOut">1.00</output>
     <input id="sensRange" type="range" min="0.4" max="2" step="0.05" value="1"><small>越大，打舵越快、更靈敏</small></label>
    <label class="steerRow"><span>回正速度</span><output id="retOut">1.00</output>
-    <input id="retRange" type="range" min="0.4" max="2" step="0.05" value="1"><small>越大，放開方向鍵後回中越快</small></label>
+    <input id="retRange" type="range" min="0.4" max="2" step="0.05" value="1"><small>越大，放開轉向鍵後回中越快</small></label>
    <label class="steerRow"><span>最大舵角</span><output id="maxOut">100%</output>
     <input id="maxRange" type="range" min="0.6" max="1" step="0.02" value="1"><small>降低可讓高速轉向更穩定</small></label>
    <h3 class="setSec">變速箱與駕駛</h3>
@@ -664,7 +664,7 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
    <h3>天氣</h3><p>在車庫按天氣圖示選擇天色。比賽中點按上方的天氣按鈕或按 B 切換，Shift + B 返回上一種。駕駛席的雨刷會按雨量自動調速，按 J 可掃一次。</p>
    <h3>觸控駕駛</h3><p>左邊轉向，右邊踩油門或煞車。停定後按住煞車倒車，按油門轉回前進。按暫停可以返回車庫。</p>
    <h3>鍵盤操作</h3>
-   <dl><dt>W A S D ／ 方向鍵</dt><dd>油門、轉向、煞車（地平線配置）</dd><dt>停低後按住 S</dt><dd>倒車</dd><dt>Space</dt><dd>手剎漂移</dd><dt>E ／ Q</dt><dd>升檔／降檔（手動變速箱）</dd><dt>N</dt><dd>推進 ERS</dd><dt>C ／ Tab ／ F ／ V</dt><dd>切換視角／駕駛席／追拍</dd><dt>B ／ M</dt><dd>天氣／背景音樂</dd><dt>P ／ H</dt><dd>暫停／隱藏介面</dd><dt>R</dt><dd>重置車輛，加罰 3 秒</dd></dl>
+   <dl><dt>W A S D</dt><dd>油門、轉向、煞車（地平線配置）</dd><dt>方向鍵</dt><dd>圍繞車身平緩環視鏡頭，放開自動回正</dd><dt>停低後按住 S</dt><dd>倒車</dd><dt>Space</dt><dd>手剎漂移</dd><dt>E ／ Q</dt><dd>升檔／降檔（手動變速箱）</dd><dt>N</dt><dd>推進 ERS</dd><dt>C ／ Tab ／ F ／ V</dt><dd>切換視角／駕駛席／追拍</dd><dt>B ／ M</dt><dd>天氣／背景音樂</dd><dt>P ／ H</dt><dd>暫停／隱藏介面</dd><dt>R</dt><dd>重置車輛，加罰 3 秒</dd></dl>
   </div>
   <div id="pitAbout" hidden>
    <h3>澳門 GT 盃 2026</h3>
@@ -675,12 +675,12 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
 </div>
 <div id="menu" hidden><div id="tag">MACAU GT CUP   /   2026</div><h1 id="title">澳門 <em>GT</em> 盃</h1><p id="desc">由你控制入彎速度</p><div id="options"></div><button id="go">開始比賽 ↵</button><div id="record"></div><button id="toGarage">返回車庫</button></div></section>
 <footer aria-label="觸控駕駛">
- <button data-k="ArrowLeft" aria-label="左轉"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M23 4 10 16l13 12"/></svg></button>
- <button data-k="ArrowRight" aria-label="右轉"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="m13 4 13 12-13 12"/></svg></button>
- <button data-k="ArrowDown" aria-label="煞車，停車後按住倒車" id="brakePedal"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="4" y="6" width="28" height="20" rx="4"/><path d="M11 12h14m-14 4h14m-14 4h14"/></svg><span>煞車／倒車</span></button>
- <button data-k="ArrowUp" aria-label="油門" id="drivePedal"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="10" y="2" width="16" height="28" rx="3"/><path d="M15 8v16m6-16v16"/></svg><span>油門</span></button>
+ <button data-k="DriveLeft" aria-label="左轉"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M23 4 10 16l13 12"/></svg></button>
+ <button data-k="DriveRight" aria-label="右轉"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="m13 4 13 12-13 12"/></svg></button>
+ <button data-k="DriveDown" aria-label="煞車，停車後按住倒車" id="brakePedal"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="4" y="6" width="28" height="20" rx="4"/><path d="M11 12h14m-14 4h14m-14 4h14"/></svg><span>煞車／倒車</span></button>
+ <button data-k="DriveUp" aria-label="油門" id="drivePedal"><svg viewBox="0 0 36 32" aria-hidden="true"><rect x="10" y="2" width="16" height="28" rx="3"/><path d="M15 8v16m6-16v16"/></svg><span>油門</span></button>
 </footer>
-<center style="color:#a9b4d0;font-size:12px"><span class="keyGuide">WASD 或方向鍵駕駛　S／↓ 煞車，停低後按住倒車　Space 手剎　E 升檔　Q 降檔　N 推進　C／Tab 鏡頭　F 駕駛席　V 追拍　B 天氣　H 隱藏　P 暫停　R 重置 +3 秒　</span><span class="touchGuide">左邊轉向，右邊油門同煞車。停低後按住煞車就倒車。</span><br>地圖 © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a style="color:inherit" href="https://github.com/asdfghj1237890/mini-macau" target="_blank">Mini Macau</a> · 自製非官方遊戲 · 高度、車身及場景為模擬 · <a style="color:inherit" href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven CC0</a></center></main>
+<center style="color:#a9b4d0;font-size:12px"><span class="keyGuide">WASD 駕駛　S 煞車，停低後按住倒車　方向鍵 環視鏡頭　Space 手剎　E 升檔　Q 降檔　N 推進　C／Tab 鏡頭　F 駕駛席　V 追拍　B 天氣　H 隱藏　P 暫停　R 重置 +3 秒　</span><span class="touchGuide">左邊轉向，右邊油門同煞車。停低後按住煞車就倒車。</span><br>地圖 © <a style="color:inherit" href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a> (ODbL) · <a style="color:inherit" href="https://github.com/asdfghj1237890/mini-macau" target="_blank">Mini Macau</a> · 自製非官方遊戲 · 高度、車身及場景為模擬 · <a style="color:inherit" href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven CC0</a></center></main>
 <script>/*The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -795,8 +795,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }))
   await new Promise((ok,fail)=>{
     const game=document.createElement('script')
-    game.onload=ok;game.onerror=fail;game.src='assets/guia-4f0c07d99a8f.js'
-    game.integrity='sha256-TwwH2ZqPa3IMP9YAW09h3rgiNoxbj0W7x9tN0cAz29g='
+    game.onload=ok;game.onerror=fail;game.src='assets/guia-1c7d238f48be.js'
+    game.integrity='sha256-HH0jj0i+bLPrBdQoKv5ZlTNVipip5WIBsV4DCsNB04Y='
     document.body.append(game)
   })
   delete window.guiaData73
