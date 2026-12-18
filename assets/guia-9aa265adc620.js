@@ -6,26 +6,28 @@ let heading=0,rack=0,wheelAngle=0,camHeading=0,bendCam=0,bank=0,zoom=0;
 /* Camera look-around: the arrow keys walk the camera around the car.
  Left and right aim at the car's flanks, up at its nose and down at its tail.
  Releasing the keys eases back to the chase position much faster than before. */
-const camLook={yaw:0,pitch:0,preset:0}
+const camLook={yaw:0,pitch:0,preset:0,active:false}
 const impactParticles=[]
 let impactKick=0,impactRoll=0,crashFlash=0,lastScrapeFx=-10
 function updateCamLook(h){
  const l=held('CamLeft')?1:0,r=held('CamRight')?1:0,u=held('CamUp')?1:0,d=held('CamDown')?1:0
  const n=l+r+u+d
- // Arrow keys snap straight to the selected side/front/rear/corner view.
- // Opposite keys cancel; releasing snaps back to the last selected preset.
- const adjacent=(l||r)&&(u||d)&&!(l&&r)&&!(u&&d)
- if(adjacent){
-  const corner=(l?1:-1)*((u||d)?(u?Math.PI*.75:Math.PI*.25):0)
-  camLook.yaw=corner
- }else if(n===1){
-  // A single key cuts straight to that view and keeps it (no smooth rotation).
-  const target=u?Math.PI:d?0:l?Math.PI/2:-Math.PI/2
-  camLook.preset=target
-  camLook.yaw=target
- }else if(n===0){
-  // Nothing held: snap back to the view that was selected last.
+ // Horizon-style hold-to-look: the first direction snaps to that view;
+ // adding/removing an adjacent direction eases through the angle between
+ // them; releasing every direction snaps straight back to the normal view.
+ const horizontal=l+r,vertical=u+d
+ let target=null
+ if(horizontal===1&&vertical===1)target=(l?1:-1)*(u?Math.PI*.75:Math.PI*.25)
+ else if(n===1)target=u?Math.PI:d?0:l?Math.PI/2:-Math.PI/2
+ if(!target&&n>0)target=0
+ if(!target){
+  camLook.active=false
   camLook.yaw=camLook.preset
+ }else if(!camLook.active){
+  camLook.active=true
+  camLook.yaw=target
+ }else{
+  camLook.yaw+=diff(target-camLook.yaw)*(1-Math.exp(-h/.055))
  }
  // Rise a little as the camera leaves the chase axis so the car stays framed.
  camLook.pitch=.22*Math.min(1,Math.abs(camLook.yaw)/1.2)
@@ -60,6 +62,7 @@ function turretLook(camPos,aim,face,yaw,pitch){
 function reset(){
  t=d=x=v=hit=0;e=100;rank=18;boosting=false;bots=[]
  impactKick=impactRoll=crashFlash=0;lastScrapeFx=-10;impactParticles.length=0
+ camLook.yaw=camLook.pitch=camLook.preset=0;camLook.active=false
 }
 reset()
 /* Guia Rush — original 138 BPM score, 32 bars */
