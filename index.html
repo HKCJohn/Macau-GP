@@ -669,6 +669,7 @@ body.touchDriver:not(.inpits) header button{padding:1.15vh .93vw;font-size:clamp
    <p>在車卡上用方向鍵選車，Page Up 和 Page Down 翻頁。按 X 放大或收起，Q 和 E 旋轉，Y 收藏。收藏只保存在此裝置。</p>
    <p>ABS 與 TC 現在在「駕駛設定」裡調整。計時模式只會有你一架車。</p>
    <h3>天氣</h3><p>在車庫按天氣圖示選擇天色。比賽中點按上方的天氣按鈕或按 B 切換，Shift + B 返回上一種。駕駛席的雨刷會按雨量自動調速，按 J 可掃一次。</p>
+   <h3>尾流</h3><p>緊貼前車行駛可以吸到尾流，空氣阻力降低，高速時跑得更快。離得越遠、越不在同一條線上、或前車速度差太多，尾流效果就越弱。HUD 會顯示「尾流中」。</p>
    <h3>漂移</h3><p>高速中輕按 <b>Space</b> 手剎甩出車尾，立刻<b>給油</b>並<b>反打方向</b>；鬆開 Space 後保持油門與反打即可維持角度。反打會立即生效，不必等方向鍵回中；給油時車尾側滑更容易維持。<b>車身穩定控制</b>會壓制甩尾，漂移時請在駕駛設定裡調到 20% 以下或關閉。</p>
    <h3>觸控駕駛</h3><p>左邊轉向，右邊踩油門或煞車。停定後按住煞車倒車，按油門轉回前進。按暫停可以返回車庫。</p>
    <h3>鍵盤操作</h3>
@@ -803,8 +804,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }))
   await new Promise((ok,fail)=>{
     const game=document.createElement('script')
-    game.onload=ok;game.onerror=fail;game.src='assets/guia-5f460c901a9b.js'
-    game.integrity='sha256-X0YMkBqbWcFu2DCWR+r90BjPSBtkhfkz0LiU2wBtnrI='
+    game.onload=ok;game.onerror=fail;game.src='assets/guia-a1d30dd9c7d1.js'
+    game.integrity='sha256-odMN2cfR0lOtudtYNwzBy9ADFMTeUtawBTo3sOOMJhk='
     document.body.append(game)
   })
   delete window.guiaData73
