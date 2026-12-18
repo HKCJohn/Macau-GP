@@ -11817,30 +11817,6 @@ try{
 }catch{}
 let favouritesOnly=false,zoomed=false,pageSize=0,cols=0,entries=[],pageOffset=0
 const bandColours=['#2252ae','#875005','#08736b','#b4400c','#4c427c','#075441','#b5273c','#434d61']
-// Refresh the garage portrait from the updated livery, without changing selection.
-function garagePortrait(car){
- const w=480,h=270,rgba=new Uint8Array(w*h*4)
- const target=new T.WebGLRenderTarget(w,h,{colorSpace:T.SRGBColorSpace,samples:Math.min(4,gl.capabilities.maxSamples)})
- const camera=new T.PerspectiveCamera(28,w/h,.1,40)
- camera.position.set(-4.66,1.79,-4.92);camera.lookAt(0,.63,0)
- const prev=gl.getRenderTarget(),color=gl.getClearColor(new T.Color()),alpha=gl.getClearAlpha()
- const parent=car.parent,visible=car.visible,background=studio.background
- const ground=wetFloor.visible,shadow=pad.visible
- try{
-  studio.add(car);car.visible=true;studio.background=null;wetFloor.visible=pad.visible=false
-  gl.setRenderTarget(target);gl.setClearColor(0,0);gl.render(studio,camera)
-  gl.readRenderTargetPixels(target,0,0,w,h,rgba)
- }finally{
-  gl.setRenderTarget(prev);gl.setClearColor(color,alpha);target.dispose()
-  studio.remove(car);parent?.add(car);car.visible=visible;studio.background=background
-  wetFloor.visible=ground;pad.visible=shadow
- }
- const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
- const ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h)
- for(let i=0;i<h;i++)image.data.set(rgba.subarray(i*w*4,(i+1)*w*4),(h-1-i)*w*4)
- ctx.putImageData(image,0,0);return canvas.toDataURL('image/webp',.95)
-}
-if(enhanced&&!window.reviewGuia)garagePhotos[31]=garagePortrait(fleet[roster.findIndex(e=>e.number===31)])
 const cards=roster.map(e=>{
  const btn=document.createElement('button')
  const surname=e.number===96?'Ye':e.driver.replace(/^\S+ /,'')
