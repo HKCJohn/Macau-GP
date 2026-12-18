@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>澳門 GT 盃 · 聯機大廳</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 50% 0%,#1b2436 0%,#0d1017 60%,#080a0e 100%);
+    font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:#e8ecf4}
+  .card{width:min(520px,94vw);background:rgba(20,25,35,.86);border:1px solid rgba(255,255,255,.08);
+    border-radius:18px;padding:28px 26px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  h1{margin:0 0 4px;font-size:23px;font-weight:600;letter-spacing:.5px}
+  .sub{margin:0 0 22px;color:#8e9ab0;font-size:13px;line-height:1.6}
+  label{display:block;font-size:12px;color:#9aa6bd;margin:14px 0 6px;letter-spacing:.4px}
+  input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.05);color:#e8ecf4;font-size:15px;outline:none}
+  input:focus{border-color:#4c8dff;background:rgba(76,141,255,.08)}
+  .row{display:flex;gap:10px}
+  .row>div{flex:1}
+  #cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-top:6px}
+  .car{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.035);cursor:pointer;transition:.15s}
+  .car:hover{background:rgba(76,141,255,.12);border-color:rgba(76,141,255,.5)}
+  .car.on{background:rgba(76,141,255,.18);border-color:#4c8dff}
+  .car b{display:block;font-size:13px;font-weight:600}
+  .car small{color:#8e9ab0;font-size:11px}
+  .go{margin-top:24px;width:100%;padding:14px;border:0;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,#4c8dff,#2f6ae0);color:#fff;font-size:16px;font-weight:600;letter-spacing:.5px}
+  .go:hover{filter:brightness(1.08)}
+  .go:disabled{opacity:.5;cursor:default}
+  .tip{margin-top:16px;font-size:12px;color:#7c879c;line-height:1.7}
+  .status{margin-top:12px;font-size:12px;color:#4ade80;min-height:16px}
+  code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>澳門 GT 盃 · 聯機</h1>
+  <p class="sub">同一個房間碼的人會出現在同一場比賽裡。伺服器是權威的，所有人的車都由同一套物理模擬。</p>
+
+  <div class="row">
+    <div>
+      <label for="room">房間碼</label>
+      <input id="room" maxlength="16" placeholder="例如 GP01">
+    </div>
+    <div>
+      <label for="name">暱稱</label>
+      <input id="name" maxlength="16" placeholder="你的名字">
+    </div>
+  </div>
+
+  <label>選擇賽車</label>
+  <div id="cars"></div>
+
+  <button class="go" id="go">進入比賽</button>
+  <div class="status" id="status"></div>
+  <p class="tip">
+    進入後把瀏覽器網址列中的 <code>?room=…</code> 分享給朋友即可。<br>
+    連線方式：<code>ws://主機:8080/ws</code>（同一個伺服器）。<br>
+    單機遊玩不受影響——沒有房間碼就是純本機。
+  </p>
+</div>
+<script>
+const CARS=[
+ ['BMW','M4 GT3 EVO',407,'1305 kg','前置 6 缸',31],
+ ['Lamborghini','Huracán GT3 EVO2',394,'1310 kg','中置 V10',63],
+ ['Porsche','911 GT3 R (992) Evo',398,'1335 kg','後置 6 缸',911],
+ ['McLaren','720S Evo',405,'1290 kg','中置 V8',4],
+ ['Mercedes-AMG','GT3 Evo',395,'1350 kg','前置 6 缸',7],
+ ['Aston Martin','Vantage GT3 Evo',400,'1300 kg','前置 6 缸',1],
+ ['Ferrari','296 GT3 Evo',406,'1320 kg','中置 V8',51],
+ ['Audi','R8 LMS GT3 Evo',401,'1320 kg','中置 V10',29]
+];
+const qs=new URLSearchParams(location.search);
+const room=document.getElementById('room'),name=document.getElementById('name');
+room.value=qs.get('room')||(Math.random().toString(36).slice(2,6).toUpperCase());
+name.value=qs.get('name')||'';
+let picked=qs.get('car')||'31';
+const wrap=document.getElementById('cars');
+for(const c of CARS){
+ const el=document.createElement('div');
+ el.className='car'+(String(c[5])===String(picked)?' on':'');
+ el.innerHTML='<b>'+c[0]+'</b><small>'+c[1]+'</small><small>'+c[2]+' kW · '+c[3]+' · '+c[4]+'</small>';
+ el.onclick=()=>{
+  picked=c[5];
+  [...wrap.children].forEach(n=>n.classList.remove('on'));
+  el.classList.add('on');
+ };
+ el.dataset.num=c[5];
+ wrap.appendChild(el);
+}
+document.getElementById('go').onclick=()=>{
+ const r=room.value.trim()||'main';
+ const n=name.value.trim();
+ location.href='index.html?room='+encodeURIComponent(r)+
+  '&name='+encodeURIComponent(n)+'&car='+encodeURIComponent(picked);
+};
+document.getElementById('status').textContent='房間碼：'+room.value+'　（分享給朋友）';
+</script>
+</body>
+</html>
