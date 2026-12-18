@@ -1567,28 +1567,35 @@ function contactBot(b,sep,gap,clearance){
 function nearGap(n){return n-L*Math.round(n/L)}
 let lapEvent=null,startLights=0,launchPending=false,clutchInput=0
 /* ===== Multiplayer (server authoritative) : injected ===== */
-const NET={on:false,id:0,room:'',ws:null,remotes:new Map(),self:null,lastSend:0,status:'',serial:900}
+const NET={on:false,id:0,room:'',ws:null,remotes:new Map(),self:null,lastSend:0,status:'',serial:900,wantRoom:'',retry:0,lastKey:''}
 function netParam(k,def){try{const v=new URLSearchParams(location.search).get(k);return v===null?def:v}catch(e){return def}}
 function netConnect(){
  if(NET.ws||!location.host)return
  const room=netParam('room','')||
   (()=>{try{return localStorage.getItem('guiaNetRoom')||''}catch(e){return ''}})()
  if(!room)return
+ NET.wantRoom=room
  const server=netParam('server','')
  const proto=location.protocol==='https:'?'wss':'ws'
  const url=(server?server.replace(/^http/,'ws'):proto+'://'+location.host)+'/ws?room='+
   encodeURIComponent(room)+'&name='+encodeURIComponent(netParam('name',''))+
   '&car='+encodeURIComponent(netParam('car',''))
  NET.status='connecting'
- try{NET.ws=new WebSocket(url)}catch(e){NET.status='failed';return}
+ try{NET.ws=new WebSocket(url)}catch(e){NET.status='failed';netRetry();return}
  NET.ws.onopen=()=>{NET.status='online'}
- NET.ws.onclose=()=>{NET.status='offline';NET.on=false;NET.ws=null;netReset()}
+ NET.ws.onclose=()=>{NET.status='offline';NET.on=false;NET.ws=null;netReset();netRetry()}
  NET.ws.onerror=()=>{NET.status='error'}
  NET.ws.onmessage=ev=>{
   let m;try{m=JSON.parse(ev.data)}catch(e){return}
   if(m.t==='w'){NET.id=m.id;NET.room=m.room;NET.on=true;NET.remotes.clear()}
   else if(m.t==='s')netApply(m)
  }
+}
+// A free host sleeps when nobody is racing, so the first connection can hit a
+// cold instance. Keep trying every couple of seconds until it answers.
+function netRetry(){
+ if(!NET.wantRoom||NET.retry)return
+ NET.retry=setTimeout(()=>{NET.retry=0;netConnect()},2000)
 }
 function netApply(m){
  NET.self=null
@@ -1643,6 +1650,12 @@ function netSendInput(steer,gas,brake,handbrake,ers,reverse){
  if(!NET.on||!NET.ws||NET.ws.readyState!==1)return
  const now=performance.now()
  if(now-NET.lastSend<45)return
+ // Steering and throttle usually sit still, so only report a real change
+ // and keep a slow heartbeat alive otherwise. Less traffic, same feel.
+ const key=Math.round(steer*50)+'/'+Math.round(gas*20)+'/'+Math.round(brake*20)+
+  '/'+(handbrake?1:0)+(ers?1:0)+(reverse?1:0)
+ if(key===NET.lastKey){if(now-NET.lastSend<400)return}
+ else NET.lastKey=key
  NET.lastSend=now
  try{NET.ws.send(JSON.stringify({t:'i',s:steer,g:gas,b:brake,hb:handbrake,ers:ers,rv:reverse?1:0}))}catch(e){}
 }
@@ -11102,6 +11115,7 @@ function drawRaceHud(){
  text(Math.round(p.rpm)+' RPM',272,79,12.7,white,'right',700,0,.79)
  c.restore()
  let note=''
+ if(NET.wantRoom&&NET.status!=='online')note=NET.status==='connecting'?"連線中\u3000伺服器喚醒中":"連線已斷\u3000重新連線中"
  const reverse=cos(heading-angle(d))<-.3||p.u<-1.2
  if(recovery>0)note=wallHitStop?'撞牆停車  +3 秒':'已重置  +3 秒'
  else if(slipstream<.93)note='尾流中  空氣阻力降低'

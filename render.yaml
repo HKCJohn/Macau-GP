@@ -1,15 +1,21 @@
 # Render blueprint: https://render.com/docs/blueprint-spec
+#
+# The free plan is genuinely free: no card required, 512 MB RAM, 0.5 CPU.
+# It spins down after 15 minutes without traffic, so the first player after a
+# quiet spell waits for the instance to wake up (~30 s). While a race is
+# running there is always traffic, so it stays awake for the whole race.
 services:
   - type: web
     name: macau-gp-multiplayer
-    runtime: docker
-    dockerfilePath: ./Dockerfile
+    runtime: node
     plan: free
+    buildCommand: ""
+    startCommand: node server/server.js
     healthCheckPath: /health
     autoDeploy: true
     envVars:
       - key: GAME_ROOT
-        value: /app
+        value: /opt/render/project/src
       - key: HOST
         value: 0.0.0.0
       - key: LAPS
