@@ -1142,7 +1142,7 @@ function humanCollisions(){
      ahead-=.6*closing
      if(closing>2.4){
       hit=Math.max(hit,clamp(.32+closing*.14,.32,.92))
-      if(typeof impactTone==='function')impactTone(clamp(closing*.15,.07,1))
+      if(typeof impactTone==='function')impactTone(clamp(closing*.15,.07,1),{front:1,kind:'car'})
      }
     }
     d=Math.min(d,d+gap-clearance)
@@ -1152,7 +1152,7 @@ function humanCollisions(){
      ahead+=.48*closing
      if(closing>2.6){
       hit=Math.max(hit,clamp(.28+closing*.12,.28,.8))
-      if(typeof impactTone==='function')impactTone(clamp(closing*.12,.07,.85))
+      if(typeof impactTone==='function')impactTone(clamp(closing*.12,.07,.85),{front:-1,kind:'car'})
      }
     }
     d=Math.max(d,d+gap+clearance)
@@ -1163,7 +1163,7 @@ function humanCollisions(){
    if(across*sign<0){
     if(Math.abs(across)>.92){
      hit=Math.max(hit,clamp(.28+Math.abs(across)*.28,.28,.88))
-     if(typeof impactTone==='function')impactTone(clamp(Math.abs(across)*.18,.07,.9))
+     if(typeof impactTone==='function')impactTone(clamp(Math.abs(across)*.18,.07,.9),{side:sign,kind:'car'})
     }
     pp.r+=clamp(-across*gap*.035,-.28,.28);across*=-.12
    }

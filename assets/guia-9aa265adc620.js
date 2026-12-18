@@ -7,23 +7,25 @@ let heading=0,rack=0,wheelAngle=0,camHeading=0,bendCam=0,bank=0,zoom=0;
  Left and right aim at the car's flanks, up at its nose and down at its tail.
  Releasing the keys eases back to the chase position much faster than before. */
 const camLook={yaw:0,pitch:0,preset:0}
+const impactParticles=[]
+let impactKick=0,impactRoll=0,crashFlash=0,lastScrapeFx=-10
 function updateCamLook(h){
  const l=held('CamLeft')?1:0,r=held('CamRight')?1:0,u=held('CamUp')?1:0,d=held('CamDown')?1:0
  const n=l+r+u+d
- // Two adjacent keys walk the camera around the car. Opposite keys cancel.
+ // Arrow keys snap straight to the selected side/front/rear/corner view.
+ // Opposite keys cancel; releasing snaps back to the last selected preset.
  const adjacent=(l||r)&&(u||d)&&!(l&&r)&&!(u&&d)
  if(adjacent){
   const corner=(l?1:-1)*((u||d)?(u?Math.PI*.75:Math.PI*.25):0)
-  const dir=Math.sign(diff(corner-camLook.yaw))||1
-  camLook.yaw+=dir*2*h
+  camLook.yaw=corner
  }else if(n===1){
-  // A single key cuts straight to that view and keeps it.
+  // A single key cuts straight to that view and keeps it (no smooth rotation).
   const target=u?Math.PI:d?0:l?Math.PI/2:-Math.PI/2
   camLook.preset=target
-  camLook.yaw+=(target-camLook.yaw)*(1-Math.exp(-h/.09))
+  camLook.yaw=target
  }else if(n===0){
-  // Nothing held: ease back to the view that was selected last.
-  camLook.yaw+=(camLook.preset-camLook.yaw)*(1-Math.exp(-h/.4))
+  // Nothing held: snap back to the view that was selected last.
+  camLook.yaw=camLook.preset
  }
  // Rise a little as the camera leaves the chase axis so the car stays framed.
  camLook.pitch=.22*Math.min(1,Math.abs(camLook.yaw)/1.2)
@@ -55,7 +57,10 @@ function turretLook(camPos,aim,face,yaw,pitch){
  const d=x*rx+z*rz
  aim.set(camPos.x+x*c+cx*s+rx*d*(1-c),camPos.y+vy*c+cyy*s,camPos.z+z*c+cz*s+rz*d*(1-c))
 }
-function reset(){t=d=x=v=hit=0;e=100;rank=18;boosting=false;bots=[]}
+function reset(){
+ t=d=x=v=hit=0;e=100;rank=18;boosting=false;bots=[]
+ impactKick=impactRoll=crashFlash=0;lastScrapeFx=-10;impactParticles.length=0
+}
 reset()
 /* Guia Rush — original 138 BPM score, 32 bars */
 let scoreOn=true,ac,bus,hiss,beat=0,due=0,timer,fadeTimer
@@ -1309,30 +1314,37 @@ function wallContact(p,side,h){
   if(impact>0){
    // A rigid barrier: the normal velocity is mostly absorbed, the car does
    // not bounce back like a billiard ball.
-   const e=impact>2?.34:.1
+   const e=impact>2?.24:.06
    const J=(1+e)*impact/(1/M+lever*lever/IZ)
    p.u-=J*nx/M;p.w-=J*ny/M;p.r-=J*lever/IZ
    const arm=X*nx+Y*ny,along=-p.u*ny+p.w*nx+arm*p.r
    // Crumpling metal against concrete: the slide along the wall is scrubbed
    // hard, and the barrier keeps on scrubbing while the car slides down it.
-   const lim=.55*J+M*7*h
+    const lim=.62*J+M*8*h
    const friction=clamp(along/(1/M+arm*arm/IZ),-lim,lim)
    p.u+=friction*ny/M;p.w-=friction*nx/M
    p.r=clamp(p.r-friction*arm/IZ,-4.8,4.8)
    if(impact>.85){
     wall=clamp(.3+impact*.26,.3,.95)
-    impactTone(clamp(impact*.16,.08,1))
+    impactTone(clamp(impact*.16,.08,1),{side:Math.sign(Y)||0,front:clamp(X/2.5,-1,1),kind:'wall'})
     if(typeof coach73!=="undefined")coach73.wall(X,Y,nx,ny,impact,along)
    }
   }else if(depth>.02){
    // Sliding down the barrier: the tyres keep scrubbing even though nothing
    // is pushing into the wall any more.
    const arm=X*nx+Y*ny,along=-p.u*ny+p.w*nx+arm*p.r
-   const lim=M*7*h
+    const lim=M*8*h
    const friction=clamp(along/(1/M+arm*arm/IZ),-lim,lim)
-   p.u+=friction*ny/M;p.w-=friction*nx/M
-   p.r=clamp(p.r-friction*arm/IZ,-4.8,4.8)
-  }
+    p.u+=friction*ny/M;p.w-=friction*nx/M
+    p.r=clamp(p.r-friction*arm/IZ,-4.8,4.8)
+    if(Math.abs(along)>2.2){
+     wall=Math.max(wall,clamp(Math.abs(along)*.012,.06,.24))
+     if(t-lastScrapeFx>.055){
+      lastScrapeFx=t
+      scrapeTone(clamp(Math.abs(along)*.04+.08,.08,.65),Math.sign(Y)||0)
+     }
+    }
+   }
   side-=sign*depth
  }
  return clamp(side,-half(d)+.9,half(d)-.9)
@@ -1418,6 +1430,7 @@ function recover(){
  d=Math.max(0,d-2)
  for(let j=0;j<18;j++)for(let b of bots)if(Math.abs(nearGap(b.z-d))<7)d=Math.max(0,d+nearGap(b.z-d)-8)
  spawnVehicle();phys.energy=e=energy;t+=3;recovery=1.5;keys.clear();resetKbSteer()
+ impactKick=impactRoll=crashFlash=0;impactParticles.length=0
  document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'))
 }
 function moveCar(h){
@@ -1513,7 +1526,7 @@ function contactBot(b,sep,gap,clearance){
    ahead-=impulse;b.v+=impulse*.74
    if(closing>2.4){
     hit=clamp(.32+closing*.15,.32,.95)
-    impactTone(clamp(closing*.15,.07,1))
+    impactTone(clamp(closing*.15,.07,1),{front:1,kind:'car'})
    }
     if(closing>1.2&&typeof coach73!=="undefined")coach73.bump(b,sep,gap,closing,true)
   }
@@ -1525,7 +1538,7 @@ function contactBot(b,sep,gap,clearance){
   if(across*sign<0){
    if(Math.abs(across)>.92){
     hit=clamp(.28+Math.abs(across)*.3,.28,.9)
-    impactTone(clamp(Math.abs(across)*.2,.07,.95))
+    impactTone(clamp(Math.abs(across)*.2,.07,.95),{side:Math.sign(sep)||0,kind:'car'})
    }
     if(Math.abs(across)>.92&&typeof coach73!=="undefined")coach73.bump(b,sep,gap,Math.abs(across),false)
    p.r+=clamp(-across*gap*.034,-.26,.26);across*=-.11
@@ -1539,6 +1552,8 @@ function tick(h){
  updateCamLook(h)
  if(startLights||launchPending){waitForGreen(h);return}
  t+=h;hit=Math.max(0,hit-h);wall=Math.max(0,wall-h);recovery=Math.max(0,recovery-h)
+ impactKick*=Math.exp(-h/.11);impactRoll*=Math.exp(-h/.17);crashFlash=Math.max(0,crashFlash-h*4.4)
+ updateImpactParticles(h)
  moveCar(h)
  for(let j=bots.length-1;j>=0;j--){
   let b=bots[j],a=bots[j+1],speed=Math.min(b.s,advisory[idx(b.z)]*(.83+.011*j))
@@ -9649,29 +9664,132 @@ function waitForGreen(h){
 }
 // Metal on concrete: a filtered noise burst over a low thud. The impact
 // strength sets the brightness and the weight of the hit.
-function impactTone(strength){
+// Forza-style collision feel: every impact feeds a short directional camera
+// jolt, a warm edge flash and a burst of hot metal sparks at the contact area.
+// Scraping a barrier keeps emitting smaller sparks instead of one big hit.
+function collisionBurst(strength,info){
+ const s=clamp(Number(strength)||0,0,1),scrape=!!(info&&info.scrape)
+ const car=(typeof cars!=='undefined'&&cars[0])||null
+ if(car){
+  const base=car.position,q=car.quaternion
+  const fwd=new T.Vector3(0,0,-1).applyQuaternion(q),right=new T.Vector3(1,0,0).applyQuaternion(q)
+  const sideBias=info&&Number.isFinite(info.side)?info.side:0
+  const frontBias=info&&Number.isFinite(info.front)?info.front:0
+  const count=Math.max(scrape?2:5,Math.round((scrape?3:5)+s*(scrape?5:22)))
+  for(let i=0;i<count;i++){
+   const along=frontBias?frontBias*(1.45+Math.random()*.75):(Math.random()-.5)*3.6
+   const side=sideBias?sideBias*(.72+Math.random()*.32):(Math.random()-.5)*1.85
+   const px=base.x+fwd.x*along+right.x*side,pz=base.z+fwd.z*along+right.z*side
+   const py=Math.max(.04,base.y+.24+Math.random()*.42)
+   const kick=(scrape?1.8:3.4)+Math.random()*(scrape?3.2:5.6+s*5)
+   const lateral=sideBias?sideBias*(.35+Math.random()*.75):(Math.random()-.5)*1.4
+   const back=(Math.random()-.25)*kick
+   impactParticles.push({x:px,y:py,z:pz,
+    vx:fwd.x*back+right.x*lateral*kick+(Math.random()-.5)*2,
+    vy:1.2+Math.random()*(scrape?2.2:2.6+s*2.2),
+    vz:fwd.z*back+right.z*lateral*kick+(Math.random()-.5)*2,
+    life:0,max:.22+Math.random()*(scrape?.25:.42)+s*.1,
+    size:.7+Math.random()*(scrape?.8:1.5+s),hue:24+Math.random()*30})
+  }
+  while(impactParticles.length>260)impactParticles.shift()
+ }
+ if(!scrape){
+  impactKick=Math.max(impactKick,s)
+  crashFlash=Math.max(crashFlash,s)
+  if(s>.16)impactRoll=clamp((info&&Number.isFinite(info.side)&&info.side?info.side:(Math.random()<.5?-1:1))*s*.06,-.065,.065)
+ }else{
+  impactKick=Math.max(impactKick,s*.32)
+  crashFlash=Math.max(crashFlash,s*.22)
+ }
+}
+function updateImpactParticles(h){
+ for(let i=impactParticles.length-1;i>=0;i--){
+  const p=impactParticles[i];p.life+=h
+  if(p.life>=p.max){impactParticles.splice(i,1);continue}
+  p.vy-=10.5*h
+  p.x+=p.vx*h;p.y+=p.vy*h;p.z+=p.vz*h
+  if(p.y<.03){p.y=.03;p.vy=Math.abs(p.vy)*.24;p.vx*=.62;p.vz*=.62}
+  p.vx*=Math.exp(-h*1.6);p.vz*=Math.exp(-h*1.6)
+ }
+}
+function drawImpactFX(){
+ if(!impactParticles.length&&crashFlash<=0)return
+ const scale=c.canvas.width/1120
+ c.save();c.setTransform(scale,0,0,scale,0,0)
+ if(crashFlash>.015){
+  const f=clamp(crashFlash,0,1)
+  const g=c.createRadialGradient(560,315,140,560,315,720)
+  g.addColorStop(0,'rgba(255,170,70,0)')
+  g.addColorStop(.58,`rgba(255,124,44,${(f*.085).toFixed(3)})`)
+  g.addColorStop(1,`rgba(255,52,22,${(f*.27).toFixed(3)})`)
+  c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(0,0,1120,630)
+ }
+ if(impactParticles.length){
+  c.globalCompositeOperation='lighter';c.lineCap='round'
+  const v=new T.Vector3()
+  for(const p of impactParticles){
+   v.set(p.x,p.y,p.z).project(cam)
+   if(v.z<-1||v.z>1)continue
+   const sx=(v.x*.5+.5)*1120,sy=(-v.y*.5+.5)*630
+   if(sx<-40||sx>1160||sy<-40||sy>670)continue
+   const k=clamp(1-p.life/p.max,0,1)
+   c.strokeStyle=`hsla(${p.hue},100%,${68+18*k}%,${(k*.95).toFixed(3)})`
+   c.lineWidth=Math.max(.6,p.size*k)
+   c.beginPath();c.moveTo(sx-p.vx*1.45,sy+p.vy*1.45);c.lineTo(sx,sy);c.stroke()
+  }
+ }
+ c.restore()
+}
+function impactTone(strength,info){
+ const s=clamp(Number(strength)||0,0,1)
+ collisionBurst(s,info)
  const ctx=audio
  if(!ctx||ctx.state!=='running')return
- const now=ctx.currentTime,s=clamp(strength,0,1)
- const len=.14+s*.32
+ const now=ctx.currentTime
+ const len=.15+s*.4
  const buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*len),ctx.sampleRate)
  const data=buf.getChannelData(0)
- for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,1.6)
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,1.28)
  const src=ctx.createBufferSource();src.buffer=buf
  const filt=ctx.createBiquadFilter();filt.type='bandpass'
- filt.frequency.value=760+s*2100;filt.Q.value=.8
+ filt.frequency.value=480+s*2350;filt.Q.value=.68
  const vol=ctx.createGain()
  vol.gain.setValueAtTime(.0001,now)
- vol.gain.exponentialRampToValueAtTime(.12*s+.012,now+.008)
+ vol.gain.exponentialRampToValueAtTime(.155*s+.012,now+.006)
  vol.gain.exponentialRampToValueAtTime(.0001,now+len)
  src.connect(filt).connect(vol).connect(ctx.destination);src.start();src.stop(now+len+.02)
  const osc=ctx.createOscillator(),og=ctx.createGain()
  osc.type='triangle'
- osc.frequency.setValueAtTime(160,now);osc.frequency.exponentialRampToValueAtTime(46,now+.2)
+ osc.frequency.setValueAtTime(172,now);osc.frequency.exponentialRampToValueAtTime(44,now+.22)
  og.gain.setValueAtTime(.0001,now)
- og.gain.exponentialRampToValueAtTime(.11*s+.01,now+.01)
- og.gain.exponentialRampToValueAtTime(.0001,now+.24)
- osc.connect(og).connect(ctx.destination);osc.start();osc.stop(now+.26)
+ og.gain.exponentialRampToValueAtTime(.16*s+.012,now+.008)
+ og.gain.exponentialRampToValueAtTime(.0001,now+.27)
+ osc.connect(og).connect(ctx.destination);osc.start();osc.stop(now+.29)
+ // Two short inharmonic partials give the crumpling panel a metallic clank.
+ for(const [f0,amp,dur] of [[430+s*760,.05+.075*s,.07+s*.12],[920+s*1300,.03+.05*s,.055+s*.085]]){
+  const o=ctx.createOscillator();o.type='triangle'
+  o.frequency.setValueAtTime(f0,now);o.frequency.exponentialRampToValueAtTime(Math.max(40,f0*.68),now+dur)
+  const g=ctx.createGain();g.gain.setValueAtTime(.0001,now)
+  g.gain.exponentialRampToValueAtTime(amp,now+.005);g.gain.exponentialRampToValueAtTime(.0001,now+dur)
+  o.connect(g).connect(ctx.destination);o.start(now);o.stop(now+dur+.02)
+ }
+}
+function scrapeTone(strength,side){
+ const s=clamp(Number(strength)||0,0,1)
+ collisionBurst(s,{scrape:true,side})
+ const ctx=audio
+ if(!ctx||ctx.state!=='running')return
+ const now=ctx.currentTime,len=.075
+ const buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*len),ctx.sampleRate),data=buf.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,1.2)
+ const src=ctx.createBufferSource();src.buffer=buf
+ const filt=ctx.createBiquadFilter();filt.type='bandpass';filt.frequency.value=1350+s*1900;filt.Q.value=1.1
+ const vol=ctx.createGain();vol.gain.setValueAtTime(.0001,now)
+ vol.gain.exponentialRampToValueAtTime(.036*s+.004,now+.006);vol.gain.exponentialRampToValueAtTime(.0001,now+len)
+ const pan=ctx.createStereoPanner?ctx.createStereoPanner():null
+ if(pan){pan.pan.value=clamp(Number(side)||0,-.8,.8);src.connect(filt).connect(vol).connect(pan).connect(ctx.destination)}
+ else src.connect(filt).connect(vol).connect(ctx.destination)
+ src.start(now);src.stop(now+len+.01)
 }
 function startingTone(green){
  const ctx=music&&audio
@@ -11277,19 +11395,22 @@ function draw(){
   cam.fov+=(68-cam.fov)*phys.backView
  }
  if(comparison)comparison.pose(cam,aim)
+ const shake=Math.max(hit||0,wall||0),smash=clamp(impactKick||0,0,1)
+ if(shake>0||smash>0)cam.fov+=shake*shake*2.6+smash*1.8
  cam.lookAt(aim);cam.updateProjectionMatrix();
- const shake=Math.max(hit||0,wall||0)
- if(shake>0){
-  const q=shake*shake*.075
-  cam.position.x+=Math.sin(t*67)*q
-  cam.position.z+=Math.sin(t*89+1.7)*q*.7
-  cam.position.y+=Math.sin(t*113+3.1)*q*.45
-  cam.rotateZ(Math.sin(t*79+2.2)*shake*shake*.011)
+ if(shake>0||smash>0){
+  const q=shake*shake*.096+smash*.018
+  cam.position.x+=Math.sin(t*67)*q+Math.sin(t*137+.6)*q*.32
+  cam.position.z+=Math.sin(t*89+1.7)*q*.72
+  cam.position.y+=Math.sin(t*113+3.1)*q*.55-Math.abs(Math.sin(t*91+.4))*smash*.014
+  cam.rotateX(Math.sin(t*103+.9)*shake*shake*.017+smash*.005)
+  cam.rotateY(Math.sin(t*73+.4)*shake*shake*.018)
+  cam.rotateZ(Math.sin(t*79+2.2)*shake*shake*.018+(impactRoll||0))
  }signalFrame();lightFrame()
  if(view===3)driverCell.render()
  if(state==='race'&&launchPending)launchPending=false
  if(state==='ready')return
- if(!c.canvas.hidden){drawRaceHud();if(state==='race')drawGridSignals()}
+ if(!c.canvas.hidden){drawRaceHud();if(state==='race')drawGridSignals();drawImpactFX()}
 }
 c.canvas.width=mobileRender?1280:1920;c.canvas.height=c.canvas.width*9/16
 c.scale(c.canvas.width/1120,c.canvas.width/1120)
@@ -12084,4 +12205,3 @@ function frame(now){
  draw();requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
-
