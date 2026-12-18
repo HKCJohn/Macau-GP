@@ -1,6 +1,7 @@
 // A tiny WebSocket client (also dependency free) used to exercise the server.
 'use strict';
 const net = require('net');
+const tls = require('tls');
 const crypto = require('crypto');
 
 const url = new URL(process.argv[2]);
@@ -8,13 +9,21 @@ const name = process.argv[3] || 'tester';
 const secs = Number(process.argv[4] || 3);
 const key = crypto.randomBytes(16).toString('base64');
 
-const sock = net.connect(Number(url.port || 80), url.hostname, () => {
+const isTls = url.protocol === 'https:' || url.protocol === 'wss:';
+const port = Number(url.port || (isTls ? 443 : 80));
+let sock;
+function onConnect() {
   sock.write(
     'GET ' + (url.pathname || '/') + (url.search || '').replace(/^\?/, '?') + ' HTTP/1.1\r\n' +
-    'Host: ' + url.host + '\r\n' +
+    'Host: ' + url.hostname + '\r\n' +
     'Upgrade: websocket\r\nConnection: Upgrade\r\n' +
     'Sec-WebSocket-Key: ' + key + '\r\nSec-WebSocket-Version: 13\r\n\r\n');
-});
+}
+sock = isTls
+  ? tls.connect({ host: url.hostname, port, servername: url.hostname }, onConnect)
+  : net.connect(port, url.hostname, onConnect);
+sock.on('error', (e) => { console.log('socket error:', e.message); process.exit(1); });
+
 
 let handshake = false;
 let buf = Buffer.alloc(0);

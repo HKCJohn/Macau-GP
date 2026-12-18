@@ -1,0 +1,9 @@
+.git
+.github
+.gitignore
+shots*
+*.log
+*.png
+tools/
+node_modules
+server/tools

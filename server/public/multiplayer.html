@@ -10,7 +10,7 @@
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
     background:radial-gradient(120% 90% at 50% 0%,#1b2436 0%,#0d1017 60%,#080a0e 100%);
     font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:#e8ecf4}
-  .card{width:min(520px,94vw);background:rgba(20,25,35,.86);border:1px solid rgba(255,255,255,.08);
+  .card{width:min(560px,94vw);background:rgba(20,25,35,.86);border:1px solid rgba(255,255,255,.08);
     border-radius:18px;padding:28px 26px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
   h1{margin:0 0 4px;font-size:23px;font-weight:600;letter-spacing:.5px}
   .sub{margin:0 0 22px;color:#8e9ab0;font-size:13px;line-height:1.6}
@@ -26,19 +26,30 @@
   .car:hover{background:rgba(76,141,255,.12);border-color:rgba(76,141,255,.5)}
   .car.on{background:rgba(76,141,255,.18);border-color:#4c8dff}
   .car b{display:block;font-size:13px;font-weight:600}
-  .car small{color:#8e9ab0;font-size:11px}
+  .car small{display:block;color:#8e9ab0;font-size:11px}
   .go{margin-top:24px;width:100%;padding:14px;border:0;border-radius:12px;cursor:pointer;
     background:linear-gradient(180deg,#4c8dff,#2f6ae0);color:#fff;font-size:16px;font-weight:600;letter-spacing:.5px}
   .go:hover{filter:brightness(1.08)}
   .go:disabled{opacity:.5;cursor:default}
-  .tip{margin-top:16px;font-size:12px;color:#7c879c;line-height:1.7}
+  .tip{margin-top:16px;font-size:12px;color:#7c879c;line-height:1.75}
   .status{margin-top:12px;font-size:12px;color:#4ade80;min-height:16px}
   code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px;font-size:12px}
+  .rooms{margin-top:18px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}
+  .rooms h2{margin:0 0 8px;font-size:12px;font-weight:600;color:#9aa6bd;letter-spacing:.6px}
+  .rlist{display:flex;flex-wrap:wrap;gap:8px}
+  .rchip{padding:6px 11px;border-radius:999px;font-size:12px;cursor:pointer;
+    background:rgba(76,141,255,.12);border:1px solid rgba(76,141,255,.4);color:#cfe0ff}
+  .rchip:hover{background:rgba(76,141,255,.26)}
+  .rchip i{font-style:normal;color:#8e9ab0;margin-left:5px}
+  .rnone{font-size:12px;color:#69748a}
+  .badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;
+    background:rgba(74,222,128,.14);border:1px solid rgba(74,222,128,.35);color:#7ee2a8}
+  .badge.off{background:rgba(255,120,120,.12);border-color:rgba(255,120,120,.35);color:#ff9b9b}
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>澳門 GT 盃 · 聯機</h1>
+  <h1>澳門 GT 盃 · 聯機<span class="badge" id="srv">連線中…</span></h1>
   <p class="sub">同一個房間碼的人會出現在同一場比賽裡。伺服器是權威的，所有人的車都由同一套物理模擬。</p>
 
   <div class="row">
@@ -57,10 +68,16 @@
 
   <button class="go" id="go">進入比賽</button>
   <div class="status" id="status"></div>
+
+  <div class="rooms" id="roomsBox" style="display:none">
+    <h2>正在進行的房間</h2>
+    <div class="rlist" id="rlist"></div>
+  </div>
+
   <p class="tip">
     進入後把瀏覽器網址列中的 <code>?room=…</code> 分享給朋友即可。<br>
-    連線方式：<code>ws://主機:8080/ws</code>（同一個伺服器）。<br>
-    單機遊玩不受影響——沒有房間碼就是純本機。
+    連線方式：<code id="wsurl"></code>。<br>
+    想自己跑？<a href="index.html" style="color:#7ea8ff">單機遊玩</a>——沒有房間碼就是純本機。
   </p>
 </div>
 <script>
@@ -99,6 +116,36 @@ document.getElementById('go').onclick=()=>{
   '&name='+encodeURIComponent(n)+'&car='+encodeURIComponent(picked);
 };
 document.getElementById('status').textContent='房間碼：'+room.value+'　（分享給朋友）';
+document.getElementById('wsurl').textContent=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
+
+// the server tells us whether it is alive and which rooms are running
+const badge=document.getElementById('srv');
+const box=document.getElementById('roomsBox'),list=document.getElementById('rlist');
+async function poll(){
+ try{
+  const r=await fetch('api/rooms',{cache:'no-store'});
+  const j=await r.json();
+  badge.textContent='伺服器在線'; badge.classList.remove('off');
+  const rs=(j.rooms||[]).filter(x=>x.players>0);
+  if(rs.length){
+   box.style.display='';
+   list.innerHTML='';
+   for(const x of rs){
+    const c=document.createElement('div');
+    c.className='rchip';
+    c.innerHTML=x.room+'<i>'+x.players+' 人</i>';
+    c.onclick=()=>{room.value=x.room;document.getElementById('status').textContent='房間碼：'+x.room+'　（分享給朋友）';};
+    list.appendChild(c);
+   }
+  }else{
+   box.style.display='none';
+  }
+ }catch(e){
+  badge.textContent='伺服器離線'; badge.classList.add('off');
+ }
+}
+poll();
+setInterval(poll,3000);
 </script>
 </body>
 </html>

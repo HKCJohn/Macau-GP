@@ -1,0 +1,16 @@
+# Render blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: macau-gp-multiplayer
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: GAME_ROOT
+        value: /app
+      - key: HOST
+        value: 0.0.0.0
+      - key: LAPS
+        value: "3"
