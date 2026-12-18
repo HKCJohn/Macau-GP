@@ -184,6 +184,53 @@ body.mpRoom #mpBar{display:flex}
  border:1px solid #71fce1aa;color:#eafff9;padding:9px 18px;border-radius:9px;font:bold 14px Arial;
  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 #mpToast.on{opacity:1;transform:translate(-50%,0)}
+/* ===== curated room layout: single toolbar row + one tidy room card ===== */
+#garage #garageActions{grid-template-columns:repeat(5,minmax(0,1fr));gap:.34em}
+#garage #garageActions #pitWeather{order:1}
+#garage #garageActions #seatView{order:2}
+#garage #garageActions #mpSetBtn{order:3}
+#garage #garageActions #steerOpen{order:4}
+#garage #garageActions #mpOpen{order:5}
+#garage #garageActions #mpSetBtn,
+#garage #garageActions #mpOpen,
+#garage #garageActions #steerOpen{background:#ffffff08;border:1px solid #ffffff24;border-radius:5px;color:#d9dfeb;padding:0;font:inherit;font-size:.91em;font-weight:700;gap:.28em;min-width:0;white-space:nowrap;cursor:pointer}
+#garage #garageActions #mpOpen{color:#71fce1;border-color:#71fce166}
+#garage #garageActions #steerOpen{color:#ffd24d;border-color:#ffd24d55}
+#garage #garageActions #steerOpen svg{color:#ffd24d}
+#garage #garageActions #mpSetBtn:hover,
+#garage #garageActions #mpOpen:hover,
+#garage #garageActions #steerOpen:hover{border-color:#fff;background:#ffffff14}
+#mpPanel{left:16px;right:auto;top:auto;bottom:clamp(126px,14.5dvh,156px);width:322px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 220px);overflow-y:auto;padding:14px 16px;border-radius:14px;background:#07101cf2;border:1px solid #3c4a63;box-shadow:0 18px 48px #0009;gap:0}
+#mpPanel .mpHead2{gap:8px;min-width:0}
+#mpRoomCode{font-size:21px;letter-spacing:.13em;line-height:1.2;white-space:nowrap}
+#mpCopy,#mpLeave{flex:none;white-space:nowrap;padding:5px 9px;font-size:11px;line-height:1.2}
+#mpPanel ul{margin:10px 0 0;display:flex;flex-direction:column;gap:5px}
+#mpPanel li{display:grid;grid-template-columns:9px minmax(0,1fr) auto;grid-template-areas:"dot who tail" "dot who rename";gap:2px 8px;align-items:center;padding:7px 9px;margin:0;border-radius:8px;background:#111a29}
+#mpPanel li>i{grid-area:dot;width:8px;height:8px}
+#mpPanel .mpWho{grid-area:who;min-width:0;display:flex;flex-direction:column;gap:2px}
+#mpPanel .mpWho b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+#mpPanel .mpWho .car{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:#8b99b3;font-weight:500}
+#mpPanel li>s.rdy,#mpPanel li>s.warn,#mpPanel li>small{grid-area:tail;justify-self:end;align-self:end;margin:0;white-space:nowrap;font-size:10.5px}
+#mpPanel li>s.warn{color:#ff9c5a}
+#mpPanel #mpRenameBtn{grid-area:rename;justify-self:end;margin:0;padding:2px 7px;font-size:10px;line-height:1.35;white-space:nowrap}
+#mpStatusSide{min-height:0;margin-top:8px;line-height:1.45;font-size:11px}
+body.mpRoom #mpBar{display:grid;grid-template-columns:1fr;gap:7px;align-items:stretch;width:100%;margin-top:11px;padding-top:11px;border-top:1px solid #ffffff1a}
+#mpPanel .mpSeg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
+#mpPanel .mpSeg::before{flex:0 0 34px;color:#7c879c;font-size:11px;font-weight:600}
+#mpPanel #mpFmt::before{content:'賽制'}
+#mpPanel #mpWx::before{content:'天氣'}
+#mpPanel #mpBumpRow::before{content:'碰撞'}
+#mpPanel #mpWx{gap:4px}
+#mpPanel #mpWx button{padding:3px 5px;font-size:10px}
+#mpPanel .mpSeg button{flex:0 1 auto;min-width:0;padding:4px 7px;border-radius:7px;font-size:11px;line-height:1.3;white-space:nowrap;background:#10151f;border:1px solid #2c3648;color:#8793aa;cursor:pointer;gap:3px}
+#mpPanel .mpSeg button[aria-pressed=true]{background:#123c33;border-color:#71fce1;color:#bffce9;box-shadow:inset 0 -2px #71fce1}
+#mpPanel .mpSeg button[aria-pressed=true]::before{content:'✓ ';color:#71fce1}
+#mpPanel .mpSeg button:hover:not(:disabled){border-color:#71fce1}
+#mpPanel .mpSeg button:disabled{opacity:.55;cursor:default}
+#mpPanel .mpCntLbl{gap:5px;font-size:11.5px;white-space:nowrap}
+#mpPanel .mpCntLbl input{width:48px;padding:4px 5px;font-size:11px;border-radius:6px}
+#mpToast{top:auto;bottom:160px;transform:translate(-50%,14px)}
+#mpToast.on{transform:translate(-50%,0)}
 `
 document.head.append(Object.assign(document.createElement('style'),{id:'mpStyle',textContent:css}))
 
@@ -216,7 +263,6 @@ bar.innerHTML=`
  <span class="mpSeg" id="mpCnt"></span>
  <span class="mpSeg" id="mpWx"></span>
  <span class="mpSeg" id="mpBumpRow"></span>`
-document.body.append(bar)
 const panel=document.createElement('div')
 panel.id='mpPanel';panel.hidden=true
 panel.innerHTML=`
@@ -224,6 +270,7 @@ panel.innerHTML=`
  <ul id="mpList"></ul>
  <div id="mpStatusSide"></div>`
 document.body.append(panel)
+panel.append(bar)
 const codePop=document.createElement('div')
 codePop.id='mpCodePop';codePop.hidden=true
 codePop.innerHTML=`
@@ -400,9 +447,7 @@ function showRoomUI(){
  bar.classList.add('on');panel.classList.add('on')
  box.hidden=true
  document.body.classList.add('mpRoom')
- const circuit=document.querySelector('.circuit')
- if(circuit&&bar.parentElement!==circuit)circuit.append(bar)
- if(mp.room&&mp.room.host&&!racing()&&me.named)showCodePop(mp.room.code)
+ if(bar.parentElement!==panel)panel.append(bar)
  mpLaunchLabel();syncFormatLock()
 }
 function hideRoomUI(){
@@ -430,7 +475,7 @@ function renderRoom(){
   const e=roster.find(q=>q.number===p.num)
   const tail=!p.named?'<s class="warn">未改名</s>':p.host?'<s class="rdy">房主</s>':p.ready?'<s class="rdy">✓ 準備</s>':p.done?'<small>完成</small>':'<small>揀車中</small>'
   const renameBtn=id===room.me?'<button id="mpRenameBtn" title="修改暱稱">改名</button>':''
-  return '<li><i></i><b>'+esc(p.name)+(id===room.me?'（你）':'')+'</b>'+renameBtn+'<span class="car">'+esc((e?e.spec.make+' ':'')+number26(p.num))+'</span>'+tail+'</li>'
+  return '<li><i></i><div class="mpWho"><b>'+esc(p.name)+(id===room.me?'（你）':'')+'</b><span class="car">'+esc((e?e.spec.make+' ':'')+number26(p.num))+'</span></div>'+renameBtn+tail+'</li>'
  })
  document.getElementById('mpList').innerHTML=rows.join('')
  const rBtn=document.getElementById('mpRenameBtn')
@@ -1080,7 +1125,7 @@ function placeRemotes(){
 function humanCollisions(){
  const room=mp.room;if(!room||!room.cfg.bump||startLights||launchPending||recovery>0)return
  const clearance=4.6,latLimit=2.05
- const bound=(half(d)-GuiaPhysicsConfig.wall.safety)/lane(d)
+ const bound=(half(d)-.5)/lane(d) /* 0.5m wall safety margin */
  for(const [id,p] of players){
   if(id===room.me||p.done)continue
   const s=p.interp

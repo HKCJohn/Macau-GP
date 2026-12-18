@@ -1,4 +1,0 @@
-# Generated visual evidence and packaged archives (regenerate with tools/visual-check.mjs)
-.visual-baseline/
-visual-evidence/
-*.zip
