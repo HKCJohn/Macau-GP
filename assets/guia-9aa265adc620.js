@@ -1204,14 +1204,10 @@ function integrate(p,h,input,gas,brake,ers,assist,grade=0,camber=0,grip=1,vertic
  p.abs=Math.max(0,p.abs-h);p.tc=Math.max(0,p.tc-h)
  p.rack=approach(p.rack,input,h,p.rack*input<0?.026:input?.113:.038)-((p.sat||0)*2.4*Math.max(0,1-Math.abs(input)/.25))*h
  if(!input&&Math.abs(p.rack)<.001)p.rack=0
- // Braking: the car slows down and the speed-sensitive lock opens up, so the
- // steering the driver is still holding turns into a hard turn. The lock is
- // frozen at the level it had when the brake went on, and released when
- // the brake comes off - a real steering ratio does not change while you
- // are braking.
- if(brake>.06){if(!p.lockSpeed)p.lockSpeed=speed}else p.lockSpeed=0
- const lockSpd=p.lockSpeed||speed
- const lock=Math.min(.76,(.045)+Math.atan(axle*(.003+28/(lockSpd*lockSpd+11))))
+ // Speed-sensitive steering lock always follows the current road speed.
+ // Freezing it while the brake was held kept the front wheels nearly straight
+ // during a long stop, even after the car had slowed to walking pace.
+ const lock=Math.min(.76,(.045)+Math.atan(axle*(.003+28/(speed*speed+11))))
  p.steer=lock*p.rack
  p.gas=approach(p.gas,gas*(1-brake),h,gas>p.gas?.145:.043)
  p.brake=approach(p.brake,brake,h,brake?.081:.04)
